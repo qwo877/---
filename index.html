@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>叩仙門</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="title-screen" class="overlay">
+    <div class="title-wrap">
+      <div class="poem">松下問童子　言師採藥去<br />只在此山中　雲深不知處</div>
+      <div class="title-row">
+        <h1 class="game-title">叩仙門</h1>
+        <span class="title-seal">尋<br />隱</span>
+      </div>
+      <div class="choose-label">擇一身　入山門</div>
+      <div class="gender-row">
+        <button class="gender-btn selected" data-gender="male"><span class="seal">少年</span></button>
+        <button class="gender-btn" data-gender="female"><span class="seal">少女</span></button>
+      </div>
+      <button id="start-btn" class="start-btn">入山</button>
+      <div id="save-row" class="save-row hidden">
+        <span id="save-info" class="save-info"></span>
+        <button id="new-game-btn" class="text-btn">重新開始</button>
+      </div>
+      <div id="chapter-row" class="chapter-row"></div>
+      <div class="title-links">
+        <button id="title-achieve-btn" class="text-btn">成就</button>
+        <button id="title-settings-btn" class="text-btn">設定</button>
+      </div>
+      <div class="hint-small">WASD 移動・滑鼠轉視角・空白鍵跳・Shift 疾行・左鍵攻擊・右鍵重擊・E 互動・Esc 暫停（劍氣、御劍等身法在路上學）</div>
+    </div>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div class="letterbox"><div class="lb lb-top"></div><div class="lb lb-bot"><span id="lb-caption"></span></div></div>
+    <div id="chapter-card" class="chapter-card"></div>
+    <div id="breakthrough" class="breakthrough"></div>
+    <div id="hint" class="hint"></div>
+    <div id="toast" class="toast"></div>
+    <div id="prompt" class="prompt"></div>
+    <div id="dialogue" class="dialogue">
+      <div id="dialogue-name" class="dialogue-name"></div>
+      <div id="dialogue-text" class="dialogue-text"></div>
+      <div class="dialogue-more">E／空白鍵　繼續</div>
+    </div>
+    <div id="poem" class="poem-card">
+      <div id="poem-tag" class="poem-tag"></div>
+      <div class="poem-body">
+        <span id="poem-seal" class="poem-seal">尋<br />隱</span>
+        <div id="poem-text" class="poem-text"></div>
+      </div>
+      <div class="poem-foot">
+        <div id="poem-marks" class="poem-marks"></div>
+        <div id="poem-more" class="poem-more"></div>
+      </div>
+    </div>
+    <div id="energy" class="energy hidden">
+      <span class="energy-label">靈力</span>
+      <div class="energy-track"><div id="energy-fill" class="energy-fill"></div></div>
+    </div>
+    <div id="help" class="help"></div>
+    <div id="lock" class="lock"><span></span></div>
+    <div id="achieve" class="achieve">
+      <span class="achieve-seal">成就</span>
+      <div class="achieve-text"><b id="achieve-name"></b><small id="achieve-desc"></small></div>
+    </div>
+  </div>
+  <div id="ink-wipe" class="ink-wipe"></div>
+
+  <div id="ending-screen" class="overlay ending hidden">
+    <div class="ending-wrap">
+      <div class="ending-poem">松下問童子<br />言師採藥去<br />只在此山中<br />雲深不知處</div>
+      <div class="ending-main">
+        <h1 class="game-title">叩仙門</h1>
+        <div class="ending-sub">— 全劇終 —</div>
+        <div class="ending-credit">詩：賈島〈尋隱者不遇〉</div>
+        <div class="ending-row">
+          <button id="ending-stay" class="start-btn">留在山上</button>
+          <button id="ending-title" class="text-btn">回到標題</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="achieve-screen" class="overlay achieve-screen hidden">
+    <div class="achieve-wrap">
+      <h2 class="pause-title">成就</h2>
+      <div id="achieve-count" class="achieve-count"></div>
+      <ul id="achieve-list" class="achieve-list"></ul>
+      <button id="achieve-close" class="start-btn">回去</button>
+    </div>
+  </div>
+
+  <div id="settings-screen" class="overlay settings-screen hidden">
+    <div class="settings-wrap">
+      <h2 class="pause-title">設定</h2>
+      <div class="set-row"><span class="set-label">畫質</span>
+        <div class="set-seg" id="set-quality"><button data-q="0">低</button><button data-q="1">中</button><button data-q="2">高</button></div>
+      </div>
+      <label class="set-row"><span class="set-label">描邊</span><input type="range" id="set-lines" min="0.3" max="1" step="0.05" /></label>
+      <label class="set-row"><span class="set-label">音樂</span><input type="range" id="set-music" min="0" max="1" step="0.05" /></label>
+      <label class="set-row"><span class="set-label">音效</span><input type="range" id="set-sfx" min="0" max="1" step="0.05" /></label>
+      <label class="set-row"><span class="set-label">環境音</span><input type="range" id="set-amb" min="0" max="1" step="0.05" /></label>
+      <label class="set-row"><span class="set-label">滑鼠靈敏度</span><input type="range" id="set-sens" min="0.4" max="2" step="0.05" /></label>
+      <button id="settings-close" class="start-btn">回去</button>
+    </div>
+  </div>
+
+  <div id="pause-screen" class="overlay hidden">
+    <div class="pause-wrap">
+      <h2 class="pause-title">暫歇</h2>
+      <canvas id="scroll-map" class="scroll-map"></canvas>
+      <div class="scroll-legend">
+        <span><i class="lg-dot"></i>所在</span><span><i class="lg-line"></i>來時路</span><span><i class="lg-lamp"></i>已點亮的石燈</span>
+      </div>
+      <div class="pause-row">
+        <button id="resume-btn" class="start-btn">繼續</button>
+        <button id="pause-achieve-btn" class="text-btn">成就</button>
+        <button id="pause-settings-btn" class="text-btn">設定</button>
+        <button id="restart-btn" class="text-btn">從頭開始</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

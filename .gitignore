@@ -1,0 +1,24 @@
+# 相依套件（npm install 就會重新產生）
+node_modules/
+
+# 建置產物（npm run build 會重新產生）
+dist/
+*.zip
+
+# Claude Code 的本機設定
+.claude/
+
+# 記錄檔
+*.log
+npm-debug.log*
+
+# 系統與編輯器產生的檔案
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# 環境變數（目前沒用到，預防萬一）
+.env
+.env.*
